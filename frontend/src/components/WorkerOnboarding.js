@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
 
+// ✅ Import logos from your assets folder
+import zomatoLogo from '../assets/logos/zomato.png';
+import swiggyLogo from '../assets/logos/swiggy.png';
+import zeptoLogo from '../assets/logos/zepto.png';
+import amazonLogo from '../assets/logos/amazon.png';
+import dunzoLogo from '../assets/logos/dunzo.png';
+import blinkitLogo from '../assets/logos/blinkit.png';
+
 const WorkerOnboarding = ({ setWorkerData }) => {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -19,26 +27,27 @@ const WorkerOnboarding = ({ setWorkerData }) => {
   });
   const [errors, setErrors] = useState({});
 
+  // ✅ Platforms with imported PNG logos
   const platforms = [
-    { name: 'Zomato', icon: '🍔', color: '#ff4757' },
-    { name: 'Swiggy', icon: '🍕', color: '#ff6b81' },
-    { name: 'Zepto', icon: '⚡', color: '#ffa502' },
-    { name: 'Amazon', icon: '📦', color: '#ffa502' },
-    { name: 'Dunzo', icon: '🐕', color: '#4cd964' },
-    { name: 'Blinkit', icon: '⚡', color: '#007aff' }
+    { name: 'Zomato', logo: zomatoLogo, color: '#ff4757' },
+    { name: 'Swiggy', logo: swiggyLogo, color: '#fc8019' },
+    { name: 'Zepto', logo: zeptoLogo, color: '#7c3aed' },
+    { name: 'Amazon', logo: amazonLogo, color: '#ff9900' },
+    { name: 'Dunzo', logo: dunzoLogo, color: '#00a8e1' },
+    { name: 'Blinkit', logo: blinkitLogo, color: '#facc15' }
   ];
 
   const cities = [
-    'Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 
+    'Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata',
     'Hyderabad', 'Pune', 'Ahmedabad', 'Vijayawada', 'Guntur',
     'Visakhapatnam', 'Tirupati', 'Warangal', 'Coimbatore'
   ];
 
   const vehicleTypes = [
-    { name: 'Bicycle', icon: '🚲', desc: 'Eco-friendly' },
-    { name: 'Scooter', icon: '🛵', desc: 'Most popular' },
-    { name: 'Motorcycle', icon: '🏍️', desc: 'Fast delivery' },
-    { name: 'Walking', icon: '🚶', desc: 'Hyperlocal' }
+    { name: 'Bicycle', icon: '🚲' },
+    { name: 'Scooter', icon: '🛵' },
+    { name: 'Motorcycle', icon: '🏍️' },
+    { name: 'Walking', icon: '🚶' }
   ];
 
   const handleChange = (e) => {
@@ -50,293 +59,416 @@ const WorkerOnboarding = ({ setWorkerData }) => {
 
   const validateStep = () => {
     const newErrors = {};
+
     if (step === 1) {
-      if (!formData.fullName) newErrors.fullName = 'Full name is required';
-      if (!formData.phone) newErrors.phone = 'Phone number is required';
-      else if (!/^\d{10}$/.test(formData.phone)) newErrors.phone = 'Enter 10-digit number';
-      if (!formData.email) newErrors.email = 'Email is required';
-      else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Enter valid email';
-      if (!formData.aadharNumber) newErrors.aadharNumber = 'Aadhar number is required';
-      else if (!/^\d{12}$/.test(formData.aadharNumber)) newErrors.aadharNumber = 'Enter 12-digit Aadhar';
+      if (!formData.fullName) newErrors.fullName = 'Full name required';
+      if (!/^\d{10}$/.test(formData.phone)) newErrors.phone = 'Enter valid 10-digit phone number';
+      if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Enter valid email';
+      if (!/^\d{12}$/.test(formData.aadharNumber)) newErrors.aadharNumber = 'Enter 12-digit Aadhar number';
     }
+
     if (step === 2) {
-      if (!formData.platform) newErrors.platform = 'Select your platform';
+      if (!formData.platform) newErrors.platform = 'Select a delivery platform';
       if (!formData.city) newErrors.city = 'Select your city';
-      if (!formData.area) newErrors.area = 'Enter your working area';
+      if (!formData.area) newErrors.area = 'Enter your work area';
     }
+
     if (step === 3) {
       if (!formData.weeklyEarnings) newErrors.weeklyEarnings = 'Enter weekly earnings';
-      if (!formData.bankAccount) newErrors.bankAccount = 'Account number required';
-      if (!formData.ifscCode) newErrors.ifscCode = 'IFSC code required';
+      if (formData.weeklyEarnings && formData.weeklyEarnings <= 0) newErrors.weeklyEarnings = 'Enter valid earnings amount';
+      if (formData.bankAccount && !/^\d{9,18}$/.test(formData.bankAccount)) newErrors.bankAccount = 'Invalid account number';
+      if (formData.ifscCode && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(formData.ifscCode)) newErrors.ifscCode = 'Invalid IFSC code';
     }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const nextStep = () => { if (validateStep()) { setStep(step + 1); window.scrollTo(0, 0); } };
-  const prevStep = () => { setStep(step - 1); window.scrollTo(0, 0); };
-  const handleSubmit = (e) => { e.preventDefault(); if (validateStep()) { setWorkerData(formData); setStep(4); } };
+  const nextStep = () => {
+    if (validateStep()) {
+      setStep(step + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const prevStep = () => setStep(step - 1);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (validateStep()) {
+      setWorkerData(formData);
+      setStep(4);
+    }
+  };
+
+  // Step 1: Personal Information
+  const renderStep1 = () => (
+    <div>
+      <h2 style={{ marginBottom: '20px' }}>📋 Personal Information</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Full Name *</label>
+          <input
+            type="text"
+            name="fullName"
+            value={formData.fullName}
+            onChange={handleChange}
+            placeholder="Enter your full name"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+          {errors.fullName && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.fullName}</p>}
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Phone Number *</label>
+          <input
+            type="tel"
+            name="phone"
+            value={formData.phone}
+            onChange={handleChange}
+            placeholder="10-digit mobile number"
+            maxLength="10"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+          {errors.phone && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.phone}</p>}
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Email *</label>
+          <input
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+          {errors.email && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.email}</p>}
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Aadhar Number *</label>
+          <input
+            type="text"
+            name="aadharNumber"
+            value={formData.aadharNumber}
+            onChange={handleChange}
+            placeholder="12-digit Aadhar number"
+            maxLength="12"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+          {errors.aadharNumber && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.aadharNumber}</p>}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Step 2: Work Details with Logo Selection
+  const renderStep2 = () => (
+    <div>
+      <h2 style={{ marginBottom: '20px' }}>🏢 Work Details</h2>
+      
+      <div style={{ marginBottom: '20px' }}>
+        <label style={{ display: 'block', marginBottom: '10px', fontWeight: '500' }}>Select Platform *</label>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
+          {platforms.map(platform => (
+            <button
+              key={platform.name}
+              type="button"
+              onClick={() => setFormData({ ...formData, platform: platform.name })}
+              style={{
+                padding: '15px',
+                borderRadius: '12px',
+                border: formData.platform === platform.name ? `2px solid ${platform.color}` : '2px solid #ddd',
+                background: formData.platform === platform.name ? `${platform.color}10` : '#fff',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '10px'
+              }}
+            >
+              <img
+                src={platform.logo}
+                alt={platform.name}
+                style={{ width: '60px', height: '60px', objectFit: 'contain' }}
+              />
+              <div style={{ fontWeight: '500', color: formData.platform === platform.name ? platform.color : '#333' }}>
+                {platform.name}
+              </div>
+            </button>
+          ))}
+        </div>
+        {errors.platform && <p style={{ color: 'red', fontSize: '14px', marginTop: '10px' }}>{errors.platform}</p>}
+      </div>
+
+      <div style={{ marginBottom: '20px' }}>
+        <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>City *</label>
+        <select
+          name="city"
+          value={formData.city}
+          onChange={handleChange}
+          style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+        >
+          <option value="">Select City</option>
+          {cities.map(city => (
+            <option key={city} value={city}>{city}</option>
+          ))}
+        </select>
+        {errors.city && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.city}</p>}
+      </div>
+
+      <div style={{ marginBottom: '20px' }}>
+        <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Area/Locality *</label>
+        <input
+          type="text"
+          name="area"
+          value={formData.area}
+          onChange={handleChange}
+          placeholder="e.g., Andheri East, Koramangala"
+          style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+        />
+        {errors.area && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.area}</p>}
+      </div>
+
+      <div>
+        <label style={{ display: 'block', marginBottom: '10px', fontWeight: '500' }}>Vehicle Type</label>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+          {vehicleTypes.map(vehicle => (
+            <button
+              key={vehicle.name}
+              type="button"
+              onClick={() => setFormData({ ...formData, vehicleType: vehicle.name })}
+              style={{
+                padding: '10px',
+                borderRadius: '8px',
+                border: formData.vehicleType === vehicle.name ? '2px solid #4CAF50' : '2px solid #ddd',
+                background: formData.vehicleType === vehicle.name ? '#e8f5e9' : '#fff',
+                cursor: 'pointer',
+                fontSize: '16px',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              <span style={{ fontSize: '24px', display: 'block' }}>{vehicle.icon}</span>
+              {vehicle.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Step 3: Financial Information
+  const renderStep3 = () => (
+    <div>
+      <h2 style={{ marginBottom: '20px' }}>💰 Financial Information</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Weekly Earnings (₹) *</label>
+          <input
+            type="number"
+            name="weeklyEarnings"
+            value={formData.weeklyEarnings}
+            onChange={handleChange}
+            placeholder="e.g., 5000"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+          {errors.weeklyEarnings && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.weeklyEarnings}</p>}
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Working Days per Week</label>
+          <select
+            name="workingDays"
+            value={formData.workingDays}
+            onChange={handleChange}
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          >
+            <option value="">Select days</option>
+            {[1,2,3,4,5,6,7].map(day => (
+              <option key={day} value={day}>{day} day{day > 1 ? 's' : ''}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Average Orders per Day</label>
+          <input
+            type="number"
+            name="averageOrders"
+            value={formData.averageOrders}
+            onChange={handleChange}
+            placeholder="e.g., 15"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>Bank Account Number (Optional)</label>
+          <input
+            type="text"
+            name="bankAccount"
+            value={formData.bankAccount}
+            onChange={handleChange}
+            placeholder="Enter bank account number"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+          {errors.bankAccount && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.bankAccount}</p>}
+        </div>
+
+        <div>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500' }}>IFSC Code (Optional)</label>
+          <input
+            type="text"
+            name="ifscCode"
+            value={formData.ifscCode}
+            onChange={handleChange}
+            placeholder="e.g., SBIN0001234"
+            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #ddd', fontSize: '16px' }}
+          />
+          {errors.ifscCode && <p style={{ color: 'red', fontSize: '14px', marginTop: '5px' }}>{errors.ifscCode}</p>}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Step 4: Success Screen
+  const renderStep4 = () => (
+    <div style={{ textAlign: 'center', padding: '40px' }}>
+      <div style={{ fontSize: '64px', marginBottom: '20px' }}>🎉</div>
+      <h2 style={{ marginBottom: '10px' }}>Onboarding Complete!</h2>
+      <p style={{ color: '#666', marginBottom: '20px' }}>Thank you for joining our platform. Your information has been submitted successfully.</p>
+      <div style={{ 
+        background: '#f5f5f5', 
+        padding: '20px', 
+        borderRadius: '12px', 
+        marginTop: '20px',
+        textAlign: 'left'
+      }}>
+        <h3 style={{ marginBottom: '15px' }}>Summary:</h3>
+        <p><strong>Name:</strong> {formData.fullName}</p>
+        <p><strong>Platform:</strong> {formData.platform}</p>
+        <p><strong>City:</strong> {formData.city}</p>
+        <p><strong>Area:</strong> {formData.area}</p>
+        <p><strong>Vehicle:</strong> {formData.vehicleType || 'Not specified'}</p>
+        <p><strong>Weekly Earnings:</strong> ₹{formData.weeklyEarnings}</p>
+        {formData.workingDays && <p><strong>Working Days:</strong> {formData.workingDays} days/week</p>}
+        {formData.averageOrders && <p><strong>Average Orders:</strong> {formData.averageOrders} per day</p>}
+      </div>
+    </div>
+  );
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', padding: '20px' }}>
+    <div style={{ maxWidth: '900px', margin: 'auto', padding: '20px' }}>
       {/* Progress Bar */}
-      <div style={{ marginBottom: '40px' }}>
+      <div style={{ marginBottom: '30px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-          {['Personal', 'Work', 'Banking', 'Complete'].map((label, idx) => (
-            <div key={idx} style={{ textAlign: 'center', flex: 1 }}>
+          {[1, 2, 3].map(stepNum => (
+            <div key={stepNum} style={{ textAlign: 'center', flex: 1 }}>
               <div style={{
-                width: '40px',
-                height: '40px',
-                margin: '0 auto',
+                width: '35px',
+                height: '35px',
                 borderRadius: '50%',
-                background: step > idx ? '#4caf50' : step === idx + 1 ? '#667eea' : '#e0e0e0',
-                color: step > idx || step === idx + 1 ? 'white' : '#999',
-                display: 'flex',
+                background: step >= stepNum ? '#4CAF50' : '#e0e0e0',
+                color: 'white',
+                display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: 'bold',
-                transition: 'all 0.3s'
+                marginBottom: '8px',
+                fontWeight: 'bold'
               }}>
-                {step > idx ? '✓' : idx + 1}
+                {stepNum}
               </div>
-              <div style={{ fontSize: '12px', marginTop: '8px', color: step === idx + 1 ? '#667eea' : '#999' }}>
-                {label}
+              <div style={{ fontSize: '12px', color: step >= stepNum ? '#4CAF50' : '#999' }}>
+                {stepNum === 1 && 'Personal'}
+                {stepNum === 2 && 'Work'}
+                {stepNum === 3 && 'Financial'}
               </div>
             </div>
           ))}
         </div>
         <div style={{ height: '4px', background: '#e0e0e0', borderRadius: '2px', overflow: 'hidden' }}>
-          <div style={{ width: `${(step - 1) * 33.33}%`, height: '100%', background: 'linear-gradient(90deg, #667eea, #764ba2)', transition: 'width 0.3s' }} />
+          <div style={{
+            height: '100%',
+            background: '#4CAF50',
+            borderRadius: '2px',
+            width: `${((step - 1) / 3) * 100}%`,
+            transition: 'width 0.3s ease'
+          }} />
         </div>
       </div>
 
-      {/* Step 1 - Personal Info */}
-      {step === 1 && (
-        <div>
-          <h2 style={{ fontSize: '28px', color: '#1a237e', marginBottom: '8px' }}>👤 Personal Information</h2>
-          <p style={{ color: '#666', marginBottom: '30px' }}>Tell us about yourself to get started</p>
-          
-          <div style={{ display: 'grid', gap: '20px' }}>
-            <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Full Name *</label>
-              <input
-                type="text"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                placeholder="Enter your full name"
-                style={{ width: '100%', padding: '14px', border: `2px solid ${errors.fullName ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }}
-              />
-              {errors.fullName && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.fullName}</span>}
-            </div>
+      <form onSubmit={handleSubmit}>
+        {step === 1 && renderStep1()}
+        {step === 2 && renderStep2()}
+        {step === 3 && renderStep3()}
+        {step === 4 && renderStep4()}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Phone Number *</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="10-digit mobile number"
-                  style={{ width: '100%', padding: '14px', border: `2px solid ${errors.phone ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }}
-                />
-                {errors.phone && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.phone}</span>}
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Email Address *</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="your@email.com"
-                  style={{ width: '100%', padding: '14px', border: `2px solid ${errors.email ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }}
-                />
-                {errors.email && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.email}</span>}
-              </div>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Aadhar Number *</label>
-              <input
-                type="text"
-                name="aadharNumber"
-                value={formData.aadharNumber}
-                onChange={handleChange}
-                placeholder="123456789012"
-                maxLength="12"
-                style={{ width: '100%', padding: '14px', border: `2px solid ${errors.aadharNumber ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }}
-              />
-              {errors.aadharNumber && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.aadharNumber}</span>}
-              <span style={{ fontSize: '11px', color: '#999', marginTop: '5px', display: 'block' }}>🔒 Your Aadhar is encrypted and secure</span>
-            </div>
+        {step !== 4 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '30px' }}>
+            {step > 1 && (
+              <button
+                type="button"
+                onClick={prevStep}
+                style={{
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  border: '1px solid #ddd',
+                  background: '#fff',
+                  cursor: 'pointer',
+                  fontSize: '16px',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => e.target.style.background = '#f5f5f5'}
+                onMouseLeave={(e) => e.target.style.background = '#fff'}
+              >
+                ← Back
+              </button>
+            )}
+            {step < 3 ? (
+              <button
+                type="button"
+                onClick={nextStep}
+                style={{
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#4CAF50',
+                  color: 'white',
+                  cursor: 'pointer',
+                  fontSize: '16px',
+                  marginLeft: 'auto',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => e.target.style.background = '#45a049'}
+                onMouseLeave={(e) => e.target.style.background = '#4CAF50'}
+              >
+                Next →
+              </button>
+            ) : (
+              <button
+                type="submit"
+                style={{
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#4CAF50',
+                  color: 'white',
+                  cursor: 'pointer',
+                  fontSize: '16px',
+                  marginLeft: 'auto',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => e.target.style.background = '#45a049'}
+                onMouseLeave={(e) => e.target.style.background = '#4CAF50'}
+              >
+                Submit
+              </button>
+            )}
           </div>
-        </div>
-      )}
-
-      {/* Step 2 - Work Details */}
-      {step === 2 && (
-        <div>
-          <h2 style={{ fontSize: '28px', color: '#1a237e', marginBottom: '8px' }}>🏢 Work Details</h2>
-          <p style={{ color: '#666', marginBottom: '30px' }}>Tell us about your delivery work</p>
-
-          <div style={{ marginBottom: '25px' }}>
-            <label style={{ display: 'block', marginBottom: '12px', fontWeight: '500', color: '#333' }}>Delivery Platform *</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
-              {platforms.map(platform => (
-                <button
-                  key={platform.name}
-                  type="button"
-                  onClick={() => setFormData({ ...formData, platform: platform.name.toLowerCase() })}
-                  style={{
-                    padding: '15px',
-                    background: formData.platform === platform.name.toLowerCase() ? `linear-gradient(135deg, ${platform.color}20, ${platform.color}40)` : '#f8f9fa',
-                    border: formData.platform === platform.name.toLowerCase() ? `2px solid ${platform.color}` : '2px solid #e0e0e0',
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                    transition: 'all 0.3s'
-                  }}
-                >
-                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>{platform.icon}</div>
-                  <div style={{ fontWeight: 'bold', fontSize: '14px' }}>{platform.name}</div>
-                </button>
-              ))}
-            </div>
-            {errors.platform && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '8px', display: 'block' }}>{errors.platform}</span>}
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
-            <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>City *</label>
-              <select name="city" value={formData.city} onChange={handleChange} style={{ width: '100%', padding: '14px', border: `2px solid ${errors.city ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px', background: 'white' }}>
-                <option value="">Select your city</option>
-                {cities.map(city => <option key={city} value={city}>{city}</option>)}
-              </select>
-              {errors.city && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.city}</span>}
-            </div>
-            <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Working Area *</label>
-              <input type="text" name="area" value={formData.area} onChange={handleChange} placeholder="e.g., Andheri East" style={{ width: '100%', padding: '14px', border: `2px solid ${errors.area ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }} />
-              {errors.area && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.area}</span>}
-            </div>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', marginBottom: '12px', fontWeight: '500', color: '#333' }}>Vehicle Type</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
-              {vehicleTypes.map(vehicle => (
-                <button
-                  key={vehicle.name}
-                  type="button"
-                  onClick={() => setFormData({ ...formData, vehicleType: vehicle.name.toLowerCase() })}
-                  style={{
-                    padding: '12px',
-                    background: formData.vehicleType === vehicle.name.toLowerCase() ? '#e8eaf6' : '#f8f9fa',
-                    border: formData.vehicleType === vehicle.name.toLowerCase() ? '2px solid #667eea' : '2px solid #e0e0e0',
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    textAlign: 'center'
-                  }}
-                >
-                  <div style={{ fontSize: '28px' }}>{vehicle.icon}</div>
-                  <div style={{ fontSize: '13px', fontWeight: '500', marginTop: '5px' }}>{vehicle.name}</div>
-                  <div style={{ fontSize: '10px', color: '#999' }}>{vehicle.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Step 3 - Banking & Earnings */}
-      {step === 3 && (
-        <div>
-          <h2 style={{ fontSize: '28px', color: '#1a237e', marginBottom: '8px' }}>💰 Banking & Earnings</h2>
-          <p style={{ color: '#666', marginBottom: '30px' }}>Where to send your payouts</p>
-
-          <div style={{ display: 'grid', gap: '20px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Weekly Earnings (₹) *</label>
-                <input type="number" name="weeklyEarnings" value={formData.weeklyEarnings} onChange={handleChange} placeholder="e.g., 8000" style={{ width: '100%', padding: '14px', border: `2px solid ${errors.weeklyEarnings ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }} />
-                {errors.weeklyEarnings && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.weeklyEarnings}</span>}
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Working Days/Week</label>
-                <input type="number" name="workingDays" value={formData.workingDays} onChange={handleChange} placeholder="e.g., 6" min="1" max="7" style={{ width: '100%', padding: '14px', border: '2px solid #e0e0e0', borderRadius: '12px', fontSize: '14px' }} />
-              </div>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Average Orders/Day</label>
-              <input type="number" name="averageOrders" value={formData.averageOrders} onChange={handleChange} placeholder="e.g., 25" style={{ width: '100%', padding: '14px', border: '2px solid #e0e0e0', borderRadius: '12px', fontSize: '14px' }} />
-            </div>
-
-            <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '2px dashed #e0e0e0' }}>
-              <h3 style={{ fontSize: '18px', color: '#1a237e', marginBottom: '20px' }}>🏦 Bank Account Details</h3>
-              <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>Account Number *</label>
-                <input type="text" name="bankAccount" value={formData.bankAccount} onChange={handleChange} placeholder="Enter bank account number" style={{ width: '100%', padding: '14px', border: `2px solid ${errors.bankAccount ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }} />
-                {errors.bankAccount && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.bankAccount}</span>}
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#333' }}>IFSC Code *</label>
-                <input type="text" name="ifscCode" value={formData.ifscCode} onChange={handleChange} placeholder="e.g., SBIN0001234" style={{ width: '100%', padding: '14px', border: `2px solid ${errors.ifscCode ? '#f44336' : '#e0e0e0'}`, borderRadius: '12px', fontSize: '14px' }} />
-                {errors.ifscCode && <span style={{ color: '#f44336', fontSize: '12px', marginTop: '5px', display: 'block' }}>{errors.ifscCode}</span>}
-                <span style={{ fontSize: '11px', color: '#999', marginTop: '5px', display: 'block' }}>Find IFSC on your cheque book or passbook</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Step 4 - Success */}
-      {step === 4 && (
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ width: '80px', height: '80px', margin: '0 auto 20px', background: 'linear-gradient(135deg, #4caf50, #45a049)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '40px', color: 'white', animation: 'bounceIn 0.5s' }}>✓</div>
-          <h2 style={{ fontSize: '28px', color: '#1a237e', marginBottom: '10px' }}>Welcome to GigGuardian! 🎉</h2>
-          <p style={{ color: '#666', marginBottom: '30px' }}>Your account has been successfully created.</p>
-
-          <div style={{ background: '#f8f9fa', borderRadius: '16px', padding: '20px', marginBottom: '25px', textAlign: 'left' }}>
-            <h3 style={{ marginBottom: '15px', color: '#1a237e' }}>📋 Registration Summary</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
-              <div><span style={{ color: '#666' }}>Name:</span> <strong>{formData.fullName}</strong></div>
-              <div><span style={{ color: '#666' }}>Phone:</span> <strong>{formData.phone}</strong></div>
-              <div><span style={{ color: '#666' }}>Platform:</span> <strong>{formData.platform}</strong></div>
-              <div><span style={{ color: '#666' }}>Location:</span> <strong>{formData.city}, {formData.area}</strong></div>
-              <div><span style={{ color: '#666' }}>Weekly Premium:</span> <strong style={{ color: '#667eea' }}>₹{Math.round(formData.weeklyEarnings * 0.06)}</strong></div>
-              <div><span style={{ color: '#666' }}>Coverage:</span> <strong style={{ color: '#667eea' }}>Up to ₹{Math.round(formData.weeklyEarnings * 0.8)}/week</strong></div>
-            </div>
-          </div>
-
-          <div style={{ background: '#e3f2fd', borderRadius: '12px', padding: '15px', textAlign: 'left' }}>
-            <p style={{ fontWeight: 'bold', marginBottom: '10px' }}>✨ What's next?</p>
-            <ul style={{ listStyle: 'none', padding: 0 }}>
-              <li style={{ padding: '5px 0', paddingLeft: '25px', position: 'relative' }}><span style={{ position: 'absolute', left: 0, color: '#4caf50' }}>✓</span> Your policy is being activated</li>
-              <li style={{ padding: '5px 0', paddingLeft: '25px', position: 'relative' }}><span style={{ position: 'absolute', left: 0, color: '#4caf50' }}>✓</span> You'll receive a confirmation SMS</li>
-              <li style={{ padding: '5px 0', paddingLeft: '25px', position: 'relative' }}><span style={{ position: 'absolute', left: 0, color: '#4caf50' }}>✓</span> Check Risk Assessment for your personalized plan</li>
-            </ul>
-          </div>
-        </div>
-      )}
-
-      {/* Buttons */}
-      {step !== 4 && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '40px' }}>
-          {step > 1 && <button onClick={prevStep} style={{ padding: '12px 30px', background: '#f0f0f0', border: 'none', borderRadius: '30px', cursor: 'pointer', fontSize: '14px', fontWeight: '500' }}>← Back</button>}
-          {step < 3 ? <button onClick={nextStep} style={{ padding: '12px 30px', background: 'linear-gradient(135deg, #667eea, #764ba2)', color: 'white', border: 'none', borderRadius: '30px', cursor: 'pointer', fontSize: '14px', fontWeight: '500', marginLeft: 'auto' }}>Next Step →</button> : <button onClick={handleSubmit} style={{ padding: '12px 30px', background: 'linear-gradient(135deg, #667eea, #764ba2)', color: 'white', border: 'none', borderRadius: '30px', cursor: 'pointer', fontSize: '14px', fontWeight: '500', marginLeft: 'auto' }}>Complete Registration 🚀</button>}
-        </div>
-      )}
-
-      <style>{`
-        @keyframes bounceIn {
-          0% { transform: scale(0); opacity: 0; }
-          50% { transform: scale(1.1); }
-          100% { transform: scale(1); opacity: 1; }
-        }
-      `}</style>
+        )}
+      </form>
     </div>
   );
 };

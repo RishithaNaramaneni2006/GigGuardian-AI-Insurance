@@ -440,5 +440,4 @@ const HelpSupportModal = ({ user, onClose }) => {
     </div>
   );
 };
-
 export default HelpSupportModal;

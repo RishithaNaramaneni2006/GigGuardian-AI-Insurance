@@ -1,0 +1,121 @@
+GigGuardian AI - DEVTrails 2026
+AI-powered parametric insurance platform for India's gig economy workers (Zomato, Swiggy, Zepto, Amazon, Dunzo).
+
+Features
+Weekly insurance plans (₹299/₹499/₹699)
+
+Real-time weather-based auto claims
+
+AI/ML risk assessment using TensorFlow.js
+
+Fraud detection system
+
+Zero-touch parametric claims
+
+Tech Stack
+React.js
+
+TensorFlow.js (Neural Network)
+
+OpenWeatherMap API
+
+CSS3
+
+Setup Instructions:
+1. Clone the repository
+git clone <your-repo-url>
+cd Guidewire_Project
+
+2. Install dependencies
+cd frontend
+npm install
+
+3. Set up environment variables
+Create a .env file in the frontend folder and add:
+REACT_APP_WEATHER_API_KEY=your_openweathermap_api_key_here
+
+4. Start the application
+npm start
+
+5. Open browser
+Navigate to http://localhost:3008
+
+How It Works
+Worker registers with phone number and UPI ID
+
+AI assesses risk based on location and weather
+
+Weekly policy purchased (Basic ₹299, Safe Rider ₹499, Premium ₹699)
+
+Weather monitored automatically every 60 seconds
+
+Auto-claim triggered when thresholds crossed:
+
+Temperature >35°C (₹300), >40°C (₹500), >45°C (₹800)
+
+Rainfall >50mm (₹350)
+
+AQI >200 (₹650)
+
+Fraud detection validates claim using ML
+
+Instant payout to worker's UPI
+
+Important Note
+The complete Machine Learning module contains proprietary algorithms including neural network architecture, fraud detection methods, and time series forecasting models. These are intellectual property and not fully disclosed in this repository.
+
+Project Structure:
+frontend/
+├── src/
+│   ├── components/
+│   │   ├── Auth.js
+│   │   ├── PolicyManagement.js
+│   │   ├── ClaimManagement.js
+│   │   ├── FraudDetection.js
+│   │   └── GigInsuranceDashboard.js
+│   └── services/
+│       ├── RealMLService.js (Proprietary)
+│       └── WeatherAPIService.js
+
+COMMANDS TO RUN AFTER CLONING
+1. Navigate to project
+cd Guidewire_Project/frontend
+
+2. Install dependencies
+npm install
+
+3. Install TensorFlow.js (if not already)
+npm install @tensorflow/tfjs
+
+4. Create .env file (manual step)
+Create file: frontend/.env
+Add line: REACT_APP_WEATHER_API_KEY=your_key_here
+5. Start the app
+npm start
+
+6. Build for production (if needed)
+npm run build
+
+========================== GIT COMMANDS TO PUSH SAFELY ==========================
+
+1. Check what files will be pushed
+git status
+
+2. Check for any secrets in code
+grep -r "REACT_APP_WEATHER_API_KEY" src/ --include="*.js"
+
+3. Add files to staging
+git add .
+
+4. Remove any accidentally added .env file
+git reset .env
+git rm --cached .env (if already added)
+
+5. Commit
+git commit -m "Initial commit - GigGuardian AI"
+
+6. Add remote (if first time)
+git remote add origin https://github.com/yourusername/your-repo-name.git
+
+7. Push
+git push -u origin main

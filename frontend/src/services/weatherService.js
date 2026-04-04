@@ -1,6 +1,6 @@
 // Weather API Service
-const API_KEY = '1b13c7d845233656974bfa327b98c4b5';
-const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+const API_KEY = '';
+const BASE_URL = '';
 
 export const getCurrentWeather = async (city) => {
   try {

@@ -1,19 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import PayoutModal from './PayoutModal';
 
-const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
+const ClaimManagement = ({ weatherData, fetchWeatherData, workerData }) => {
   const [activeClaims, setActiveClaims] = useState([]);
   const [claimHistory, setClaimHistory] = useState([]);
   const [isChecking, setIsChecking] = useState(false);
   const [showPayoutModal, setShowPayoutModal] = useState(false);
   const [selectedClaim, setSelectedClaim] = useState(null);
+  const [autoMonitoring, setAutoMonitoring] = useState(true);
 
   const checkTriggers = () => {
     setIsChecking(true);
     const newClaims = [];
     
+    // Get today's date for duplicate check
+    const today = new Date().toDateString();
+    
+    // Check if claim already exists for today
+    const alreadyClaimedToday = (claimType) => {
+      return activeClaims.some(claim => claim.date === today && claim.type === claimType) ||
+             claimHistory.some(claim => claim.date === today && claim.type === claimType);
+    };
+    
     // Indian heat thresholds - 35°C, 40°C, 45°C
-    if (weatherData.temperature > 45) {
+    if (weatherData.temperature > 45 && !alreadyClaimedToday('Extreme Heatwave')) {
       newClaims.push({
         id: Date.now(),
         type: 'Extreme Heatwave',
@@ -21,11 +31,12 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
         amount: 800,
         status: 'Processing',
         timestamp: new Date().toLocaleString(),
+        date: today,
         icon: '🔥',
         color: '#d32f2f',
         description: 'Temperature exceeded 45°C - Extreme heatwave conditions'
       });
-    } else if (weatherData.temperature > 40) {
+    } else if (weatherData.temperature > 40 && !alreadyClaimedToday('Very Hot')) {
       newClaims.push({
         id: Date.now(),
         type: 'Very Hot',
@@ -33,11 +44,12 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
         amount: 500,
         status: 'Processing',
         timestamp: new Date().toLocaleString(),
+        date: today,
         icon: '🌡️',
         color: '#f44336',
         description: 'Temperature above 40°C - Work not recommended'
       });
-    } else if (weatherData.temperature > 35) {
+    } else if (weatherData.temperature > 35 && !alreadyClaimedToday('Hot Weather')) {
       newClaims.push({
         id: Date.now(),
         type: 'Hot Weather',
@@ -45,6 +57,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
         amount: 300,
         status: 'Processing',
         timestamp: new Date().toLocaleString(),
+        date: today,
         icon: '☀️',
         color: '#ff9800',
         description: 'Temperature above 35°C - Reduced working capacity'
@@ -52,7 +65,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
     }
 
     // Check for heavy rain (above 50mm)
-    if (weatherData.rainfall > 50) {
+    if (weatherData.rainfall > 50 && !alreadyClaimedToday('Heavy Rainfall')) {
       newClaims.push({
         id: Date.now() + 1,
         type: 'Heavy Rainfall',
@@ -60,6 +73,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
         amount: 350,
         status: 'Processing',
         timestamp: new Date().toLocaleString(),
+        date: today,
         icon: '🌧️',
         color: '#2196f3',
         description: 'Rainfall exceeded 50mm - Roads flooded'
@@ -67,7 +81,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
     }
 
     // Check for poor AQI (above 200)
-    if (weatherData.aqi > 200) {
+    if (weatherData.aqi > 200 && !alreadyClaimedToday('Poor Air Quality')) {
       newClaims.push({
         id: Date.now() + 2,
         type: 'Poor Air Quality',
@@ -75,6 +89,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
         amount: 650,
         status: 'Processing',
         timestamp: new Date().toLocaleString(),
+        date: today,
         icon: '😷',
         color: '#9c27b0',
         description: 'AQI above 200 - Health hazard'
@@ -82,11 +97,35 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
     }
 
     if (newClaims.length > 0) {
-      setActiveClaims([...activeClaims, ...newClaims]);
+      setActiveClaims(prev => [...prev, ...newClaims]);
+      // Show notification for auto-generated claims
+      newClaims.forEach(claim => {
+        alert(`⚡ AUTO-CLAIM GENERATED!\n\n${claim.type}\nPayout: ₹${claim.amount}\n${claim.description}`);
+      });
     }
     
     setTimeout(() => setIsChecking(false), 500);
   };
+
+  // AUTO-MONITORING: Check triggers every 60 seconds
+  useEffect(() => {
+    if (!autoMonitoring) return;
+    
+    // Initial check when component loads
+    if (weatherData && weatherData.temperature) {
+      checkTriggers();
+    }
+    
+    // Auto-check every 60 seconds
+    const interval = setInterval(() => {
+      if (weatherData && weatherData.temperature) {
+        checkTriggers();
+      }
+    }, 60000); // 60,000 ms = 1 minute
+    
+    // Cleanup interval on component unmount
+    return () => clearInterval(interval);
+  }, [weatherData, autoMonitoring]);
 
   const openPayoutModal = (claim) => {
     setSelectedClaim(claim);
@@ -105,6 +144,9 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
       };
       setActiveClaims(activeClaims.filter(c => c.id !== selectedClaim.id));
       setClaimHistory([processedClaim, ...claimHistory]);
+      
+      // Show success notification
+      alert(`✅ PAYMENT SUCCESSFUL!\n\n₹${selectedClaim.amount} credited to ${result.paymentMethod}\nTransaction ID: ${result.transactionId}`);
     }
     setShowPayoutModal(false);
     setSelectedClaim(null);
@@ -121,21 +163,61 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
 
   const getTriggerStatus = () => {
     const triggers = [];
-    if (weatherData.temperature > 45) triggers.push('Extreme Heat');
-    else if (weatherData.temperature > 40) triggers.push('Very Hot');
-    else if (weatherData.temperature > 35) triggers.push('Hot');
-    if (weatherData.rainfall > 50) triggers.push('Rain');
-    if (weatherData.aqi > 200) triggers.push('AQI');
+    if (weatherData?.temperature > 45) triggers.push('Extreme Heat');
+    else if (weatherData?.temperature > 40) triggers.push('Very Hot');
+    else if (weatherData?.temperature > 35) triggers.push('Hot');
+    if (weatherData?.rainfall > 50) triggers.push('Rain');
+    if (weatherData?.aqi > 200) triggers.push('AQI');
     return triggers;
   };
 
   const activeTriggers = getTriggerStatus();
+
+  // Loading state - show when weather data is not available
+  if (!weatherData || !weatherData.temperature) {
+    return (
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px', textAlign: 'center' }}>
+        <div style={{ padding: '60px', background: '#f5f5f5', borderRadius: '24px' }}>
+          <div style={{ fontSize: '48px', marginBottom: '15px' }}>🌤️</div>
+          <h3 style={{ color: '#666', marginBottom: '10px' }}>Loading Weather Data...</h3>
+          <p style={{ color: '#999', marginBottom: '20px' }}>Please click "Refresh Weather Data" to fetch current conditions.</p>
+          <button 
+            onClick={fetchWeatherData}
+            style={{
+              padding: '12px 28px',
+              background: 'linear-gradient(135deg, #667eea, #764ba2)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '40px',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: 'bold'
+            }}
+          >
+            🔄 Refresh Weather Data
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
       <div style={{ marginBottom: '30px', textAlign: 'center' }}>
         <h2 style={{ fontSize: '28px', color: '#1a237e', marginBottom: '8px' }}>⚡ Parametric Claim Triggers</h2>
         <p style={{ color: '#666' }}>Automatic claim generation based on Indian weather conditions</p>
+        {autoMonitoring && (
+          <div style={{ 
+            display: 'inline-block', 
+            background: '#e8f5e9', 
+            padding: '4px 12px', 
+            borderRadius: '20px',
+            fontSize: '12px',
+            marginTop: '8px'
+          }}>
+            🤖 Auto-Monitoring Active (checks every 60 seconds)
+          </div>
+        )}
       </div>
 
       <div style={{
@@ -148,7 +230,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
         overflow: 'hidden'
       }}>
         <h3 style={{ fontSize: '20px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span>🌡️</span> Current Weather Conditions
+          <span>🌡️</span> Current Weather Conditions - {weatherData.city || 'Delhi'}
         </h3>
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '25px' }}>
@@ -166,7 +248,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
           <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '20px', padding: '20px', textAlign: 'center' }}>
             <div style={{ fontSize: '36px', marginBottom: '8px' }}>🌧️</div>
             <div style={{ fontSize: '12px', opacity: 0.8 }}>Rainfall</div>
-            <div style={{ fontSize: '32px', fontWeight: 'bold', marginTop: '8px' }}>{weatherData.rainfall}mm</div>
+            <div style={{ fontSize: '32px', fontWeight: 'bold', marginTop: '8px' }}>{weatherData.rainfall || 0}mm</div>
             <div style={{ fontSize: '11px', marginTop: '5px' }}>
               {weatherData.rainfall > 50 ? '⚠️ Heavy Rain Alert' : 'Normal'}
             </div>
@@ -175,9 +257,9 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
           <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '20px', padding: '20px', textAlign: 'center' }}>
             <div style={{ fontSize: '36px', marginBottom: '8px' }}>😷</div>
             <div style={{ fontSize: '12px', opacity: 0.8 }}>Air Quality (AQI)</div>
-            <div style={{ fontSize: '32px', fontWeight: 'bold', marginTop: '8px' }}>{weatherData.aqi}</div>
+            <div style={{ fontSize: '32px', fontWeight: 'bold', marginTop: '8px' }}>{weatherData.aqi || 95}</div>
             <div style={{ fontSize: '11px', marginTop: '5px' }}>
-              {weatherData.aqi > 200 ? '⚠️ Hazardous' : 'Moderate'}
+              {weatherData.aqi > 200 ? '⚠️ Hazardous' : weatherData.aqi > 100 ? 'Unhealthy' : 'Moderate'}
             </div>
           </div>
         </div>
@@ -198,7 +280,8 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
               display: 'flex', 
               alignItems: 'center', 
               gap: '8px',
-              transition: 'transform 0.2s'
+              transition: 'transform 0.2s',
+              opacity: isChecking ? 0.7 : 1
             }}
             onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.02)'}
             onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
@@ -314,7 +397,7 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
                   <th style={{ padding: '15px', textAlign: 'left' }}>Status</th>
                   <th style={{ padding: '15px', textAlign: 'left' }}>Transaction ID</th>
                   <th style={{ padding: '15px', textAlign: 'left' }}>Paid On</th>
-                 </tr>
+                </tr>
               </thead>
               <tbody>
                 {claimHistory.map((claim, index) => (
@@ -387,4 +470,4 @@ const ClaimTriggers = ({ weatherData, fetchWeatherData, workerData }) => {
   );
 };
 
-export default ClaimTriggers;
+export default ClaimManagement;
